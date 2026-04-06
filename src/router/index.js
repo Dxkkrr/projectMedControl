@@ -1,16 +1,15 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 
 import Login from '../LoginView.vue'
-import Home from '../App.vue'
+import MainPage from '../MainPage.vue'
 
 const routes = [
-    {path: '/', component: Login}, //Pagina Principal do Site
-    {path: '/home', component: Home}
+  { path: '/', redirect: '/login' },
+  { path: '/login', component: Login },
+  { path: '/main', component: MainPage }
 ]
 
-const router = createRouter({
-    history: createWebHistory(),
-    routes
+export default createRouter({
+  history: createWebHashHistory(),
+  routes
 })
-
-export default router
