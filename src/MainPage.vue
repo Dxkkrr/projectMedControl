@@ -132,6 +132,11 @@ const indiceEdicao = ref(null)
 const salvarMedicamento = () => {
   if (!novoMed.value.nome) return
 
+  if (novoMed.value.quantidade <= 0) {
+    alert("A quantidade deve ser maior que zero!")
+    return
+  }
+
   if (indiceEdicao.value !== null) {
     medicamentos.value[indiceEdicao.value] = { ...novoMed.value }
     indiceEdicao.value = null
