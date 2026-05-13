@@ -1,10 +1,6 @@
 <template>
   <div class="min-h-screen flex flex-col bg-teal-800">
 
-    <div class="flex justify-end p-4 text-white text-sm">
-      <a href="#" class="hover:underline">Página Inicial</a>
-    </div>
-
     <div class="flex flex-1 items-center justify-center">
       <div class="bg-gray-100 w-full max-w-md rounded-xl shadow-lg p-8 text-center">
 

@@ -1,103 +1,78 @@
 <template>
-  <div class="flex min-h-screen bg-gray-100">
-
-    <aside class="w-64 bg-teal-800 text-white flex flex-col">
-      <div class="p-6 text-xl font-bold border-b border-teal-700">
-        MedControl
-      </div>
-
-      <nav class="flex-1 p-4 space-y-2">
-        <button>
-          
-        </button>
+  <div class="flex min-h-screen bg-gray-200">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-teal-900 text-white flex flex-col justify-between p-5">
+      <div>
+        <h1 class="text-2xl font-bold mb-8 italic">MedControl</h1>
+        <nav class="space-y-3 text-base">
+          <router-link to="/main" class="block w-full text-left rounded-lg px-3 py-2 hover:bg-teal-800 transition" active-class="bg-teal-800 font-bold">Medicamentos</router-link>
+          <router-link to="/vacinas" class="block w-full text-left rounded-lg px-3 py-2 hover:bg-teal-800 transition" active-class="bg-teal-800 font-bold">Vacinas</router-link>
+          <router-link to="/danificado" class="block w-full text-left rounded-lg px-3 py-2 hover:bg-teal-800 transition" active-class="bg-teal-800 font-bold">Produto Danificado</router-link>
+          <router-link to="/dispencao" class="block w-full text-left rounded-lg px-3 py-2 hover:bg-teal-800 transition" active-class="bg-teal-800 font-bold">Dispenção de Medicações</router-link>
       </nav>
-
-      <div class="p-4 border-t border-teal-700">
-        <button @click="logout" class="w-full bg-red-500 py-2 rounded hover:bg-red-600 cursor-pointer">
-          Sair
-        </button>
       </div>
+      <button @click="logout" class="bg-red-600 py-2 rounded-lg font-bold hover:bg-red-700 transition">Sair</button>
     </aside>
 
-    <main class="flex-1 p-6">
-
-      <!-- Topo -->
-      <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold">Pagina Inicial</h1>
-
-        <div v-if="usuario" class="text-right">
-          <p class="font-semibold">{{ usuario.nome }}</p>
-          <p class="text-sm text-gray-500">COREN: {{ usuario.coren }}</p>
+    <main class="flex-1 p-8">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-2xl font-semibold text-gray-800">Página Inicial</h2>
+        <div v-if="usuario" class="text-right bg-white px-4 py-2 rounded-lg shadow-sm">
+          <p class="font-bold text-teal-900">{{ usuario.nome }}</p>
+          <p class="text-xs text-gray-500">COREN: {{ usuario.coren }}</p>
         </div>
       </div>
 
-      <div class="max-w-[800px]">
+      <div class="bg-white rounded-2xl shadow-lg p-6">
+        <h3 class="text-2xl font-bold mb-6 text-teal-900">
+          {{ indiceEdicao !== null ? 'Editar Medicamento' : 'Cadastro de Medicamentos' }}
+        </h3>
 
-        <!-- Form -->
-        <section class="bg-white p-5 rounded-xl shadow mb-5">
-          <h3 class="text-lg font-semibold mb-3">
-            {{ indiceEdicao !== null ? 'Editar Medicamento' : 'Cadastro de Medicamentos' }}
-          </h3>
+        <!-- Formulário Linha 1 -->
+        <div class="grid grid-cols-5 gap-4 mb-4">
+          <input v-model="novoMed.nome" type="text" placeholder="Nome" class="border border-gray-400 rounded-lg px-3 py-2 text-sm col-span-2 focus:ring-2 focus:ring-teal-600 outline-none" />
+          <input v-model.number="novoMed.quantidade" type="number" placeholder="Qtd" class="border border-gray-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 outline-none" />
+          <input v-model="novoMed.dataRecebido" type="date" class="border border-gray-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 outline-none"/>
+          <input v-model="novoMed.validade" type="date" class="border border-gray-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 outline-none" />
+        </div>
 
-          <div class="flex gap-2 flex-wrap">
-            <input v-model="novoMed.nome" placeholder="Nome"
-              class="p-2 border rounded flex-1" />
+        <!-- Formulário Linha 2 -->
+        <div class="grid grid-cols-5 gap-4 mb-6">
+          <select v-model="novoMed.tipo" class="border border-gray-400 rounded-lg px-3 py-2 text-sm col-span-2 focus:ring-2 focus:ring-teal-600 outline-none">
+             <option value="">Selecione o Tipo</option>
+             <option value="ampola">Ampola</option>
+             <option value="frasco">Frasco</option>
+             <option value="comprimido">Comprimido</option>
+          </select>
+          <input v-model="novoMed.codigo" type="text" placeholder="Código" class="border border-gray-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 outline-none" />
+          <input v-model="novoMed.lote" type="text" placeholder="Lote" class="border border-gray-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 outline-none" />
 
-            <input v-model.number="novoMed.quantidade" type="number" placeholder="Qtd"
-              class="p-2 border rounded w-24" />
+          <button @click="salvarMedicamento" class="bg-teal-600 text-white rounded-lg font-bold hover:bg-teal-700 transition">
+            {{ indiceEdicao !== null ? 'Salvar' : 'Adicionar' }}
+          </button>
+        </div>
 
-            <input v-model="novoMed.data" type="date"
-              class="p-2 border rounded" />
+        <hr class="mb-6 border-gray-300" />
 
-            <button @click="salvarMedicamento"
-              class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded">
-              {{ indiceEdicao !== null ? 'Salvar' : 'Adicionar' }}
-            </button>
+        <!-- Busca -->
+        <input v-model="busca" type="text" placeholder="Busca de medicamentos...." class="border border-gray-400 rounded-lg px-3 py-2 text-sm w-full mb-6 focus:ring-2 focus:ring-teal-600 outline-none" />
 
-            <button v-if="indiceEdicao !== null" @click="cancelarEdicao"
-              class="bg-gray-400 text-white px-4 py-2 rounded">
-              Cancelar
-            </button>
-          </div>
-
-          <input v-model="busca" placeholder="Buscar medicamento..."
-          class="w-full p-3 border rounded mb-4 mt-2" />
-
-        <div class="bg-white rounded-xl shadow">
-          <div v-for="(med, index) in medicamentosFiltrados()" :key="index"
-            class="flex justify-between items-center p-4 border-b last:border-b-0">
-
+        <!-- Lista -->
+        <div class="space-y-3">
+          <div v-for="(med, index) in medicamentosFiltrados()" :key="index" class="flex justify-between items-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition">
             <div>
-              <strong>{{ med.nome }}</strong>
-              <p class="text-sm text-gray-500">
-                Qtd: {{ med.quantidade }} | Validade: {{ med.data }}
+              <p class="font-bold text-teal-900">{{ med.nome }} <span class="text-xs font-normal text-gray-500">({{ med.tipo }})</span></p>
+              <p class="text-xs text-gray-600">
+                Qtd: {{ med.quantidade }} | Lote: {{ med.lote }} | Validade: {{ formatarData(med.validade) }}
               </p>
             </div>
-
-            <div class="flex gap-3">
-              <button @click="prepararEdicao(med, index)"
-                class="text-yellow-600 font-bold cursor-pointer hover:text-yellow-800">
-                Editar
-              </button>
-
-              <button @click="removerMedicamento(index)"
-                class="text-red-600 font-bold cursor-pointer hover:text-red-900">
-                Excluir
-              </button>
+            <div class="flex gap-4">
+              <button @click="prepararEdicao(med, index)" class="text-yellow-600 font-bold hover:underline">Editar</button>
+              <button @click="removerMedicamento(index)" class="text-red-600 font-bold hover:underline">Excluir</button>
             </div>
           </div>
-
-          <div v-if="medicamentosFiltrados().length === 0"
-            class="p-4 text-center text-gray-500">
-            Nenhum medicamento encontrado.
-          </div>
         </div>
-        </section>
-
-        
-
       </div>
-
     </main>
   </div>
 </template>
@@ -105,66 +80,145 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import axios from 'axios'
 
 const router = useRouter()
 
-/* LOGIN */
+// --- ESTADOS ---
 const usuario = ref(null)
+const medicamentos = ref([])
+const busca = ref('')
+const indiceEdicao = ref(null)
 
+const novoMed = ref({
+  id: null, 
+  nome: '',
+  quantidade: 0,
+  dataRecebido: '',
+  validade: '',
+  tipo: '',
+  codigo: '',
+  lote: ''
+})
+
+// URLs das rotas (Centralizadas para facilitar manutenção)
+const URL_API = 'http://localhost/PROJECTMEDCONTROL/backend/routes/medicamentos.php'
+const URL_LISTAR = 'http://localhost/PROJECTMEDCONTROL/backend/routes/listar.php'
+
+// --- CICLO DE VIDA ---
 onMounted(() => {
   const data = localStorage.getItem('usuario')
-  if (!data) router.push('/login')
-  else usuario.value = JSON.parse(data)
+  if (!data) {
+    router.push('/login')
+  } else {
+    usuario.value = JSON.parse(data)
+    carregarMedicamentos() // Chama a busca do banco assim que entra na tela
+  }
 })
+
+// --- FUNÇÃO PARA CARREGAR DADOS DO BANCO (O que evita sumir ao dar F5) ---
+const carregarMedicamentos = async () => {
+  try {
+    // Fazemos um GET para o seu arquivo listar.php
+    const response = await axios.get(URL_LISTAR)
+    // O backend retorna o array de objetos, atribuímos ao nosso estado reativo
+    medicamentos.value = response.data
+  } catch (error) {
+    console.error("Erro ao carregar lista do banco de dados", error)
+    alert("Não foi possível carregar os medicamentos do servidor.")
+  }
+}
+
+// --- FUNÇÃO PARA SALVAR (CADASTRO E EDIÇÃO) ---
+const salvarMedicamento = async () => {
+  if (!novoMed.value.nome || !novoMed.value.codigo) {
+    alert("Preencha Nome e Código!")
+    return
+  }
+
+  try {
+    // Enviamos o objeto novoMed para o seu medicamentos.php
+    const response = await axios.post(URL_API, novoMed.value)
+    
+    if (response.data.status === 'sucesso') {
+      alert("Sucesso: Operação realizada no banco de dados!")
+      
+      // Em vez de manipular o array manualmente, recarregamos do banco
+      // para garantir que temos o ID correto e os dados sincronizados
+      await carregarMedicamentos()
+      
+      limparFormulario()
+    } else {
+      alert("Erro no Banco: " + response.data.message)
+    }
+  } catch (error) {
+    console.error("Erro completo:", error)
+    alert("Erro de conexão. Verifique se o Apache no XAMPP está ligado.")
+  }
+}
+
+// --- FUNÇÃO PARA EXCLUIR ---
+const removerMedicamento = async (index) => {
+  // Como a lista pode estar filtrada, pegamos o medicamento pelo index da lista filtrada
+  const med = medicamentosFiltrados()[index]
+
+  if (!confirm(`Tem certeza que deseja excluir o medicamento: ${med.nome}?`)) return
+
+  try {
+    const response = await axios.post(URL_API, {
+      id: med.id,
+      acao: 'excluir'
+    })
+
+    if (response.data.status === 'sucesso') {
+      alert("Medicamento removido permanentemente!")
+      carregarMedicamentos() // Recarrega a lista atualizada do banco
+    } else {
+      alert("Erro ao excluir: " + response.data.message)
+    }
+  } catch (error) {
+    console.error("Erro ao excluir:", error)
+    alert("Erro de conexão ao tentar excluir.")
+  }
+}
+
+// --- FUNÇÕES AUXILIARES ---
+const prepararEdicao = (med) => {
+  // Clonamos o objeto para não alterar a lista antes de salvar
+  novoMed.value = { ...med }
+  // O indiceEdicao serve para mudar o texto do botão para "Salvar"
+  indiceEdicao.value = med.id 
+}
+
+const limparFormulario = () => {
+  novoMed.value = {
+    id: null,
+    nome: '',
+    quantidade: 0,
+    dataRecebido: '',
+    validade: '',
+    tipo: '',
+    codigo: '',
+    lote: ''
+  }
+  indiceEdicao.value = null
+}
+
+const medicamentosFiltrados = () => {
+  if (!medicamentos.value) return []
+  return medicamentos.value.filter(med =>
+    med.nome.toLowerCase().includes(busca.value.toLowerCase()) ||
+    med.codigo.toLowerCase().includes(busca.value.toLowerCase())
+  )
+}
+
+const formatarData = (data) => {
+  if (!data || data === '0000-00-00') return '--/--/----'
+  return data.split('-').reverse().join('/')
+}
 
 const logout = () => {
   localStorage.removeItem('usuario')
   router.push('/login')
-}
-
-/* MEDICAMENTOS */
-const medicamentos = ref([])
-
-const novoMed = ref({ nome: '', quantidade: 0, data: '' })
-const busca = ref('')
-const indiceEdicao = ref(null)
-
-const salvarMedicamento = () => {
-  if (!novoMed.value.nome) return
-
-  if (novoMed.value.quantidade <= 0) {
-    alert("A quantidade deve ser maior que zero!")
-    return
-  }
-
-  if (indiceEdicao.value !== null) {
-    medicamentos.value[indiceEdicao.value] = { ...novoMed.value }
-    indiceEdicao.value = null
-  } else {
-    medicamentos.value.push({ ...novoMed.value })
-  }
-
-  novoMed.value = { nome: '', quantidade: 0, data: '' }
-}
-
-const prepararEdicao = (med, index) => {
-  novoMed.value = { ...med }
-  indiceEdicao.value = index
-}
-
-const cancelarEdicao = () => {
-  novoMed.value = { nome: '', quantidade: 0, data: '' }
-  indiceEdicao.value = null
-}
-
-const removerMedicamento = (index) => {
-  medicamentos.value.splice(index, 1)
-  if (indiceEdicao.value === index) cancelarEdicao()
-}
-
-const medicamentosFiltrados = () => {
-  return medicamentos.value.filter(med =>
-    med.nome.toLowerCase().includes(busca.value.toLowerCase())
-  )
 }
 </script>
