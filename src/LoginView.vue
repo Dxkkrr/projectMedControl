@@ -29,13 +29,21 @@
             class="w-full bg-teal-800 text-white py-2 rounded-md hover:bg-teal-900 transition cursor-pointer">
             Acessar
           </button>
-
+          
         </form>
-
+         <p class="relative text-gray italic text-sm mt-7">
+          Ainda não possui um cadastro?
+          <RouterLink to="/cadastro" type="button" class="underline cursor-pointer">
+          Cadastre-se
+          </RouterLink>
+          </p>
+          
       </div>
+      
     </div>
     
   </div>
+  
 </template>
 
 <script setup>
